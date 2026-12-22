@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Retour vers l'app</title>
+<style>body{font:17px/1.5 -apple-system,system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 20px;color-scheme:light dark}a.button{display:inline-block;padding:14px 22px;border-radius:12px;background:#1b64be;color:#fff;text-decoration:none}</style>
+</head>
+<body>
+<h1 id="title">Retour vers l'app</h1>
+<p id="message">Ouvrez l'app Patrimoine pour terminer la connexion.</p>
+<p><a class="button" id="open" href="patrimoine-app://bank-callback">Ouvrir l'app</a></p>
+<script>
+// Forwards the bank's answer to the iPhone app. Nothing is stored or sent elsewhere.
+const received = new URLSearchParams(location.search);
+const forwarded = new URLSearchParams();
+for (const name of ["code", "state", "error"]) {
+  if (received.has(name)) forwarded.set(name, received.get(name));
+}
+if (received.has("error")) {
+  document.getElementById("title").textContent = "Connexion refusée ou annulée";
+}
+if (forwarded.size > 0) {
+  const target = "patrimoine-app://bank-callback?" + forwarded.toString();
+  document.getElementById("open").href = target;
+  // Remove the temporary code from the address bar.
+  history.replaceState(null, "", location.pathname);
+  location.href = target;
+} else {
+  document.getElementById("message").textContent = "Cette page sert uniquement au retour depuis la banque.";
+  document.getElementById("open").hidden = true;
+  document.getElementById("open").style.display = "none";
+}
+</script>
+</body>
+</html>
